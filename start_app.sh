@@ -1,4 +1,4 @@
 #!/bin/bash
 
 mkdir -p postgres_data
-docker compose up $1
+podman compose up $1
