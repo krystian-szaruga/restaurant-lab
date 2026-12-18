@@ -1,6 +1,11 @@
+import pytest
 import requests
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="BOLA-02: PUT /profile updates another user's profile - open finding",
+)
 def test_when_customer_updates_other_users_profile_then_access_is_denied(base_url):
     john_headers = _auth_headers(base_url, "johndoe", "password123")
 

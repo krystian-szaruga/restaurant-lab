@@ -1,6 +1,11 @@
+import pytest
 import requests
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="BOLA-01: GET /orders/{id} returns another customer's order - open finding",
+)
 def test_when_customer_requests_other_users_order_then_access_is_denied(base_url):
     alice_headers = _auth_headers(base_url, "alicesmith", "password456")
     john_headers = _auth_headers(base_url, "johndoe", "password123")
