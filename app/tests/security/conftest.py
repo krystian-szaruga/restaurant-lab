@@ -1,7 +1,7 @@
-from dataclasses import dataclass
-from pathlib import Path
 import time
 import uuid
+from dataclasses import dataclass
+from pathlib import Path
 
 import docker
 import pytest
@@ -119,8 +119,8 @@ def _start_web(client, image, web_name, db_name, network_name):
         image.id,
         name=web_name,
         command=(
-            "bash -c \"alembic upgrade head && "
-            "uvicorn main:app --host 0.0.0.0 --port 8091 --workers 1\""
+            'bash -c "alembic upgrade head && '
+            'uvicorn main:app --host 0.0.0.0 --port 8091 --workers 1"'
         ),
         environment={
             "POSTGRES_USER": _DB_USER,
