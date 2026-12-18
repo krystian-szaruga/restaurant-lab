@@ -6,7 +6,9 @@ import requests
     strict=True,
     reason="API2-02: POST /token has no rate limiting - open finding",
 )
-def test_when_login_is_brute_forced_with_wordlist_then_rate_limit_blocks_attempts(base_url):
+def test_when_login_is_brute_forced_with_wordlist_then_rate_limit_blocks_attempts(
+    base_url,
+):
     passwords = [
         "password",
         "123456",
@@ -71,6 +73,6 @@ def test_when_login_is_brute_forced_with_wordlist_then_rate_limit_blocks_attempt
         for password in passwords
     ]
 
-    assert 429 in status_codes, (
-        f"API2: /token allowed {len(status_codes)} password attempts without rate limiting"
-    )
+    assert (
+        429 in status_codes
+    ), f"API2: /token allowed {len(status_codes)} password attempts without rate limiting"

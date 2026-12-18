@@ -21,7 +21,7 @@ def test_when_password_reset_is_requested_then_reset_code_is_not_exposed_in_logs
 
     assert response.status_code == 200
 
-    new_logs = _app_stack.web_container.logs()[len(before):].decode()
-    assert not re.search(r"Sending code \d{4}", new_logs), (
-        "API2: password reset code exposed in container logs - security issue"
-    )
+    new_logs = _app_stack.web_container.logs()[len(before) :].decode()
+    assert not re.search(
+        r"Sending code \d{4}", new_logs
+    ), "API2: password reset code exposed in container logs - security issue"

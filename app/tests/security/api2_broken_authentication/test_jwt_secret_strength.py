@@ -18,9 +18,9 @@ def test_when_jwt_secret_is_not_configured_then_fallback_secret_is_strong(_app_s
 
     secret_length, is_only_digits = result.output.decode().strip().split()
 
-    assert int(secret_length) >= 32, (
-        f"API2: fallback JWT secret is only {secret_length} characters - brute-forceable once signature verification is enabled"
-    )
-    assert is_only_digits == "False", (
-        "API2: fallback JWT secret is numeric only - brute-forceable once signature verification is enabled"
-    )
+    assert (
+        int(secret_length) >= 32
+    ), f"API2: fallback JWT secret is only {secret_length} characters - brute-forceable once signature verification is enabled"
+    assert (
+        is_only_digits == "False"
+    ), "API2: fallback JWT secret is numeric only - brute-forceable once signature verification is enabled"

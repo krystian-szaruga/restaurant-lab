@@ -17,9 +17,10 @@ def test_when_token_has_forged_signature_then_access_is_denied(base_url):
         headers={"Authorization": f"Bearer {forged_token}"},
     )
 
-    assert response.status_code in (401, 403), (
-        f"API2: forged token accepted (status {response.status_code}) - security issue"
-    )
+    assert response.status_code in (
+        401,
+        403,
+    ), f"API2: forged token accepted (status {response.status_code}) - security issue"
 
 
 @pytest.mark.xfail(

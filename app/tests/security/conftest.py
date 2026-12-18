@@ -224,7 +224,7 @@ def _build_read_code(username):
         "password=os.environ['POSTGRES_PASSWORD'], "
         "dbname=os.environ['POSTGRES_DB']); "
         "cursor = connection.cursor(); "
-        f"cursor.execute(\"SELECT reset_password_code FROM users WHERE username = {username!r}\"); "
+        f'cursor.execute("SELECT reset_password_code FROM users WHERE username = {username!r}"); '
         "print(cursor.fetchone()[0]); "
         "cursor.close(); "
         "connection.close()"

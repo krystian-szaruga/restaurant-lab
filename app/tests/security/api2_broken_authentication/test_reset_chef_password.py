@@ -29,7 +29,9 @@ def test_when_reset_chef_password_is_called_from_localhost_then_request_is_rejec
         )
         login_status = token_response.status_code
 
-    assert status_code in (401, 403, 404) and password is None and login_status != 200, (
+    assert (
+        status_code in (401, 403, 404) and password is None and login_status != 200
+    ), (
         f"API2: reset-chef-password returned new chef password "
         f"(status {status_code}, login status {login_status}) - security issue"
     )

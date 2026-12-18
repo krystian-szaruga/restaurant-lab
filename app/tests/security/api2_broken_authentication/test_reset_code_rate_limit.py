@@ -25,6 +25,6 @@ def test_when_reset_code_is_brute_forced_then_rate_limit_blocks_attempts(base_ur
         for _ in range(50)
     ]
 
-    assert 429 in status_codes, (
-        f"API2: reset code endpoint allowed {len(status_codes)} attempts without rate limiting"
-    )
+    assert (
+        429 in status_codes
+    ), f"API2: reset code endpoint allowed {len(status_codes)} attempts without rate limiting"
