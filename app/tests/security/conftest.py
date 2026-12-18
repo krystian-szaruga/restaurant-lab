@@ -20,6 +20,19 @@ def reset_database(_app_stack):
     _reset_db(_app_stack.web_container)
 
 
+@pytest.fixture(scope="function")
+def read_reset_code(_app_stack):
+    def _read(username):
+        result = _app_stack.web_container.exec_run(
+            ["python", "-c", _build_read_code(username)]
+        )
+        if result.exit_code != 0:
+            raise RuntimeError(result.output.decode())
+        return result.output.decode().strip()
+
+    return _read
+
+
 @pytest.fixture(scope="session")
 def _app_stack():
     client: docker.DockerClient = docker.from_env()
@@ -199,3 +212,20 @@ _DROP_SCHEMA_CODE = (
     "connection.close()"
 )
 _SEED_CODE = "from init import load_initial_data; load_initial_data()"
+
+
+def _build_read_code(username):
+    return (
+        "import os, psycopg2; "
+        "connection = psycopg2.connect("
+        "host=os.environ['POSTGRES_SERVER'], "
+        "port=os.environ['POSTGRES_PORT'], "
+        "user=os.environ['POSTGRES_USER'], "
+        "password=os.environ['POSTGRES_PASSWORD'], "
+        "dbname=os.environ['POSTGRES_DB']); "
+        "cursor = connection.cursor(); "
+        f'cursor.execute("SELECT reset_password_code FROM users WHERE username = {username!r}"); '
+        "print(cursor.fetchone()[0]); "
+        "cursor.close(); "
+        "connection.close()"
+    )
