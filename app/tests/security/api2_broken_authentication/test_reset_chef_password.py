@@ -9,10 +9,10 @@ import requests
     reason="API2-07: hidden reset-chef-password endpoint trusts only 127.0.0.1 and returns new chef password - open finding",
 )
 def test_when_reset_chef_password_is_called_from_localhost_then_request_is_rejected(
-    _app_stack,
+    app_stack,
     base_url,
 ):
-    result = _app_stack.web_container.exec_run(["python", "-c", _REQUEST_CODE])
+    result = app_stack.web_container.exec_run(["python", "-c", _REQUEST_CODE])
     payload = json.loads(result.output.decode().strip())
 
     status_code = payload["status"]

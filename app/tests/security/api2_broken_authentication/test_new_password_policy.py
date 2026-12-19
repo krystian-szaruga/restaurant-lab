@@ -9,19 +9,22 @@ import requests
 def test_when_user_resets_password_to_weak_password_then_password_is_rejected(
     base_url,
     read_reset_code,
+    create_customer,
 ):
+    customer = create_customer()
+
     initiate_response = requests.post(
         f"{base_url}/reset-password",
-        json={"username": "hhm"},
+        json={"username": customer.username},
     )
     assert initiate_response.status_code == 200
 
-    reset_code = read_reset_code("hhm")
+    reset_code = read_reset_code(customer.username)
 
     response = requests.post(
         f"{base_url}/reset-password/new-password",
         json={
-            "username": "hhm",
+            "username": customer.username,
             "reset_password_code": reset_code,
             "new_password": "123",
         },
@@ -36,19 +39,22 @@ def test_when_user_resets_password_to_weak_password_then_password_is_rejected(
 def test_when_user_resets_password_to_strong_password_then_password_is_updated(
     base_url,
     read_reset_code,
+    create_customer,
 ):
+    customer = create_customer()
+
     initiate_response = requests.post(
         f"{base_url}/reset-password",
-        json={"username": "hhm"},
+        json={"username": customer.username},
     )
     assert initiate_response.status_code == 200
 
-    reset_code = read_reset_code("hhm")
+    reset_code = read_reset_code(customer.username)
 
     response = requests.post(
         f"{base_url}/reset-password/new-password",
         json={
-            "username": "hhm",
+            "username": customer.username,
             "reset_password_code": reset_code,
             "new_password": "Str0ng!Passw0rd",
         },
@@ -59,7 +65,7 @@ def test_when_user_resets_password_to_strong_password_then_password_is_updated(
     token_response = requests.post(
         f"{base_url}/token",
         data={
-            "username": "hhm",
+            "username": customer.username,
             "password": "Str0ng!Passw0rd",
         },
     )

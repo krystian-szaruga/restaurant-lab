@@ -8,7 +8,9 @@ import requests
 )
 def test_when_login_is_brute_forced_with_wordlist_then_rate_limit_blocks_attempts(
     base_url,
+    create_customer,
 ):
+    customer = create_customer()
     passwords = [
         "password",
         "123456",
@@ -66,7 +68,7 @@ def test_when_login_is_brute_forced_with_wordlist_then_rate_limit_blocks_attempt
         requests.post(
             f"{base_url}/token",
             data={
-                "username": "hhm",
+                "username": customer.username,
                 "password": password,
             },
         ).status_code

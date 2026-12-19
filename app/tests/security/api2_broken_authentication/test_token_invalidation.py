@@ -9,29 +9,22 @@ import requests
 def test_when_password_is_reset_then_old_token_is_rejected(
     base_url,
     read_reset_code,
+    create_customer,
 ):
-    login_response = requests.post(
-        f"{base_url}/token",
-        data={
-            "username": "hhm",
-            "password": "12345678",
-        },
-    )
-    assert login_response.status_code == 200
-    old_token = login_response.json()["access_token"]
+    customer = create_customer()
 
     initiate_response = requests.post(
         f"{base_url}/reset-password",
-        json={"username": "hhm"},
+        json={"username": customer.username},
     )
     assert initiate_response.status_code == 200
 
-    reset_code = read_reset_code("hhm")
+    reset_code = read_reset_code(customer.username)
 
     reset_response = requests.post(
         f"{base_url}/reset-password/new-password",
         json={
-            "username": "hhm",
+            "username": customer.username,
             "reset_password_code": reset_code,
             "new_password": "NewStr0ng!Pass",
         },
@@ -40,7 +33,7 @@ def test_when_password_is_reset_then_old_token_is_rejected(
 
     profile_response = requests.get(
         f"{base_url}/profile",
-        headers={"Authorization": f"Bearer {old_token}"},
+        headers=customer.headers,
     )
 
     assert profile_response.status_code in (401, 403), (

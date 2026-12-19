@@ -9,8 +9,12 @@ import requests
     strict=True,
     reason="API2-01: JWT signature is not verified, forged token accepted - open finding",
 )
-def test_when_token_has_forged_signature_then_access_is_denied(base_url):
-    forged_token = _forged_token("johndoe")
+def test_when_token_has_forged_signature_then_access_is_denied(
+    base_url,
+    create_customer,
+):
+    customer = create_customer()
+    forged_token = _forged_token(customer.username)
 
     response = requests.get(
         f"{base_url}/profile",
@@ -43,12 +47,13 @@ def test_when_admin_endpoint_is_called_with_forged_chef_token_then_access_is_den
     )
 
 
-def test_when_token_is_valid_then_profile_is_returned(base_url):
+def test_when_token_is_valid_then_profile_is_returned(base_url, create_customer):
+    customer = create_customer()
     token_response = requests.post(
         f"{base_url}/token",
         data={
-            "username": "johndoe",
-            "password": "password123",
+            "username": customer.username,
+            "password": customer.password,
         },
     )
     token = token_response.json()["access_token"]
@@ -59,7 +64,7 @@ def test_when_token_is_valid_then_profile_is_returned(base_url):
     )
 
     assert response.status_code == 200
-    assert response.json()["username"] == "johndoe"
+    assert response.json()["username"] == customer.username
 
 
 def _forged_token(username):
