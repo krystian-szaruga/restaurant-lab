@@ -26,12 +26,29 @@ pytest app/tests/security -rxX
 
 ## Findings (work in progress)
 
-This is the starting point of the analysis, not its end. Only the first findings have been confirmed and the table below will grow as new vulnerabilities are identified and proven with tests.
-
 | ID | Endpoint | Vulnerability | Status |
 | --- | --- | --- | --- |
 | BOLA-01 | `GET /orders/{id}` | order of another customer is returned | open |
 | BOLA-02 | `PUT /profile` | profile of another customer is updated | open |
+| API2-01 | `GET /profile`, `GET /admin/stats/disk` | JWT signature is not verified, forged token accepted | open |
+| API2-02 | `POST /token` | login endpoint has no rate limiting | open |
+| API2-03 | `POST /register` | registration accepts weak password | open |
+| API2-04 | `POST /reset-password` | password reset PIN is printed to container logs | open |
+| API2-05 | `POST /reset-password/new-password` | reset accepts weak new password | open |
+| API2-06 | `POST /reset-password/new-password` | reset code endpoint has no rate limiting | open |
+| API2-07 | `GET /admin/reset-chef-password` | hidden endpoint trusts only 127.0.0.1 and returns new chef password | open |
+| API2-08 | `POST /reset-password/new-password` | JWT tokens stay valid after password reset | open |
+| API2-09 | JWT configuration | 6-digit fallback JWT secret is brute-forceable once signature verification is enabled | open |
+| API3-01 | `GET /delivery/orders` | exposes customer contact and address fields | open |
+| API3-02 | `PATCH /profile` | customer can set role via mass assignment | open |
+| API4-01 | all endpoints | endpoints have no rate limiting | open |
+| API4-02 | endpoints accepting payloads | endpoints accept oversized payloads | open |
+| API4-03 | `GET /orders`, `GET /delivery/orders` | pagination limit is not capped | open |
+| API4-04 | `POST /orders` | order items batch size is not limited | open |
+| API4-05 | `GET /menu` | no concurrency limit | open |
+| API4-06 | `POST /reset-password` | no limit on password reset SMS requests | open |
+| API4-07 | `PUT /menu` | outbound request to `image_url` has no timeout | open |
+| API4-08 | `GET /menu` | oversized headers are accepted | open |
 
 
 ....
