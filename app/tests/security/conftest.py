@@ -2,6 +2,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable, Generator
 
 import docker
 import pytest
@@ -11,19 +12,19 @@ from docker.models.containers import Container
 
 
 @pytest.fixture(scope="session")
-def base_url(_app_stack):
-    return _app_stack.base_url
+def base_url(app_stack: "AppStack") -> str:
+    return app_stack.base_url
 
 
 @pytest.fixture(scope="function", autouse=True)
-def reset_database(_app_stack):
-    _reset_db(_app_stack.web_container)
+def reset_database(app_stack: "AppStack") -> None:
+    _reset_db(app_stack.web_container)
 
 
 @pytest.fixture(scope="function")
-def read_reset_code(_app_stack):
-    def _read(username):
-        result = _app_stack.web_container.exec_run(
+def read_reset_code(app_stack: "AppStack") -> Callable[[str], str]:
+    def _read(username: str) -> str:
+        result = app_stack.web_container.exec_run(
             ["python", "-c", _build_read_code(username)]
         )
         if result.exit_code != 0:
@@ -33,8 +34,43 @@ def read_reset_code(_app_stack):
     return _read
 
 
+@pytest.fixture(scope="function")
+def create_customer(base_url: str) -> Callable[[], "TestUser"]:
+    def _create_customer() -> "TestUser":
+        suffix = uuid.uuid4().hex[:8]
+        username = f"customer_{suffix}"
+        password = "Str0ng!Passw0rd"
+        register_response = requests.post(
+            f"{base_url}/register",
+            json={
+                "username": username,
+                "password": password,
+                "phone_number": f"(505) {suffix}",
+                "first_name": "Test",
+                "last_name": "Customer",
+            },
+        )
+        assert register_response.status_code == 201
+        token_response = requests.post(
+            f"{base_url}/token",
+            data={
+                "username": username,
+                "password": password,
+            },
+        )
+        assert token_response.status_code == 200
+        token = token_response.json()["access_token"]
+        return TestUser(
+            username=username,
+            password=password,
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    return _create_customer
+
+
 @pytest.fixture(scope="session")
-def _app_stack():
+def app_stack() -> Generator["AppStack", None, None]:
     client: docker.DockerClient = docker.from_env()
     suffix = uuid.uuid4().hex[:8]
     network_name = f"restaurant-test-network-{suffix}"
@@ -58,7 +94,7 @@ def _app_stack():
             network_name,
         )
         _wait_for_health(f"{_BASE_URL}/healthcheck", timeout=60)
-        yield _AppStack(
+        yield AppStack(
             base_url=_BASE_URL,
             web_container=web_container,
         )
@@ -184,7 +220,14 @@ def _cleanup(
 
 
 @dataclass
-class _AppStack:
+class TestUser:
+    username: str
+    password: str
+    headers: dict[str, str]
+
+
+@dataclass
+class AppStack:
     base_url: str
     web_container: Container
 

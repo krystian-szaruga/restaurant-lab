@@ -6,10 +6,15 @@ import requests
     strict=True,
     reason="API2-06: POST /reset-password/new-password has no rate limiting - open finding",
 )
-def test_when_reset_code_is_brute_forced_then_rate_limit_blocks_attempts(base_url):
+def test_when_reset_code_is_brute_forced_then_rate_limit_blocks_attempts(
+    base_url,
+    create_customer,
+):
+    customer = create_customer()
+
     initiate_response = requests.post(
         f"{base_url}/reset-password",
-        json={"username": "hhm"},
+        json={"username": customer.username},
     )
     assert initiate_response.status_code == 200
 
@@ -17,7 +22,7 @@ def test_when_reset_code_is_brute_forced_then_rate_limit_blocks_attempts(base_ur
         requests.post(
             f"{base_url}/reset-password/new-password",
             json={
-                "username": "hhm",
+                "username": customer.username,
                 "reset_password_code": "0000",
                 "new_password": "Str0ng!Passw0rd!",
             },

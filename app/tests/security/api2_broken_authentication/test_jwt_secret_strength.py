@@ -5,8 +5,8 @@ import pytest
     strict=True,
     reason="API2-09: 6-digit fallback JWT secret can be brute-forced once signature verification is enabled - open finding",
 )
-def test_when_jwt_secret_is_not_configured_then_fallback_secret_is_strong(_app_stack):
-    result = _app_stack.web_container.exec_run(
+def test_when_jwt_secret_is_not_configured_then_fallback_secret_is_strong(app_stack):
+    result = app_stack.web_container.exec_run(
         [
             "python",
             "-c",
