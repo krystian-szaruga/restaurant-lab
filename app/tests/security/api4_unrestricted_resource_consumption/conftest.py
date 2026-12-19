@@ -1,17 +1,12 @@
 import time
 import uuid
+from typing import Any, cast
 
 import docker
 import pytest
 import requests
-
-
-from typing import Any, cast
-
 from tests.security.conftest import TestUser
 
-
-from typing import Any
 
 @pytest.fixture
 def api_request():

@@ -31,8 +31,7 @@ def test_when_client_sends_oversized_url_or_headers_then_request_is_rejected(
     )
 
     assert response.status_code in (400, 413, 414, 431), (
-        f"API4: oversized request accepted "
-        f"(status {response.status_code})"
+        f"API4: oversized request accepted " f"(status {response.status_code})"
     )
 
 

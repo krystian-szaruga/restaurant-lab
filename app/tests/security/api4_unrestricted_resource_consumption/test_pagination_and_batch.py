@@ -58,8 +58,7 @@ def test_when_client_creates_order_with_oversized_batch_then_request_is_rejected
 ):
     customer = create_customer()
     items = [
-        {"menu_item_id": 999999, "quantity": 1}
-        for _ in range(_MAX_BATCH_SIZE + 1)
+        {"menu_item_id": 999999, "quantity": 1} for _ in range(_MAX_BATCH_SIZE + 1)
     ]
 
     response = api_request(
